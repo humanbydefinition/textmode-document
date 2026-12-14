@@ -90,9 +90,9 @@
 		"prepare": "npm run build"
 	},
 	"devDependencies": {
-		"@textmode/docs": "^0.4.0",
-		"@textmode/lint": "^0.1.2",
-		"@textmode/tsconfig": "^0.2.2",
+		"@textmode/docs": "^0.7.0",
+		"@textmode/lint": "^0.2.0",
+		"@textmode/tsconfig": "^0.4.0",
 		"@types/node": "^26.4.1",
 		"ajv": "^8.20.0",
 		"ajv-formats": "^3.0.1",
