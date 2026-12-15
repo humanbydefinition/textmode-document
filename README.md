@@ -9,9 +9,9 @@
 
 </div>
 
-`@textmode/document` defines a portable, versioned JSON format for textmode artwork. It provides a language-neutral specification, JSON Schema, TypeScript types, and a dependency-free decoder for browsers and Node.js.
+`@textmode/document` defines a portable JSON format for textmode artwork. Use the decoder in browsers or Node.js, and use the JSON Schema and TypeScript types to write documents.
 
-The package defines a unified `textmode.document@4.0.0` structure with complete frame snapshots. It also reads supported historical document versions and legacy layer files. Package and document format versions are independent; updating this library does not change existing files.
+The current format, `textmode.document@4.1.0`, stores complete frame snapshots. Each layer can reference a font or a bitmap tileset. The decoder also reads supported older document versions and legacy layer files. The npm package and the document format have independent versions.
 
 ## Install
 
@@ -21,7 +21,7 @@ Install the published package from npm:
 npm install @textmode/document
 ```
 
-The JavaScript interface is ESM-only and has no runtime dependencies. It does not require `textmode.js`, a renderer, DOM globals, or media encoders.
+The package uses ECMAScript modules (ESM). The decoder has no runtime dependencies. The separate `@textmode/document/tileset` entry point uses `@noble/hashes` to identify tilesets.
 
 ## Decode a document
 
@@ -39,16 +39,16 @@ if (!result.ok) {
 }
 ```
 
-Successful decoding returns a new canonical document. Colors use RGBA objects, cell rotations use `[0, 360)`, and unknown properties are omitted. Older files become one 100 ms frame. Apply each app's supported-feature policy after decoding.
+Successful decoding returns a normalized 4.1 document. Format 4.0 files keep their frames and durations. Supported formats before 4.0 become one 100 ms frame. After decoding, check whether your app can reproduce the document, including its fonts or tilesets.
 
 ## Documentation
 
-- [Consumer guide](docs/consumer-guide.md): parsing, schema imports, error handling, resource budgets, and complete examples.
-- [Format 4.0 specification](docs/specification-4.0.md): the language-neutral contract for producers and consumers.
-- [JSON Schema visual guide](docs/schema-4.0.md): diagrams of frames, layers, cells, and validation responsibilities.
-- [JSON Schema](schemas/4.0/schema.json): also available from `@textmode/document/schema/4.0`.
+- [Decode and write documents](docs/consumer-guide.md) with the consumer guide and complete examples.
+- [Read the 4.1 format specification](docs/specification-4.1.md) for wire-format rules and migration behavior.
+- [Explore the 4.1 visual guide](docs/schema-4.1.md) for diagrams of the document structure and migration.
+- [View the 4.1 JSON Schema](schemas/4.1/schema.json) or import it from `@textmode/document/schema/4.1`.
 
-The schema identifier is an identifier. It does not promise that the schema is hosted at that URL. Test fixtures are private test data. They are not package exports and are excluded from npm packages.
+The schema's `$id` identifies the schema. Use the file or package export to get the schema itself. Use the consumer guide for examples and the repository fixtures for tests.
 
 ## Contributing
 
