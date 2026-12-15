@@ -11,7 +11,7 @@
 
 `@textmode/document` defines a portable JSON format for textmode artwork. Use the decoder in browsers or Node.js, and use the JSON Schema and TypeScript types to write documents.
 
-The current format, `textmode.document@4.1.0`, stores complete frame snapshots. Each layer can reference a font or a bitmap tileset. The decoder also reads supported older document versions and legacy layer files. The npm package and the document format have independent versions.
+Textmode Document 4.1 stores complete frame snapshots. Each layer can reference a font or a bitmap tileset. The decoder also reads supported older document versions and legacy layer files.
 
 ## Install
 
