@@ -1,11 +1,14 @@
 import type { TextmodeDocumentFormat, TextmodeDocumentLayer, TextmodeDocumentMetadata } from './wire.js';
 
 /**
- * Historical v4.0.0 layer snapshot (SFNT fonts only, no tileset field).
+ * Historical v4.0.0 layer snapshot with an optional SFNT font reference.
  *
  * @category Historical formats
  */
-export type TextmodeV40DocumentLayer = Omit<TextmodeDocumentLayer, 'tileset'>;
+export type TextmodeV40DocumentLayer = Omit<TextmodeDocumentLayer, 'tileset'> & {
+	/** Tileset references require format 4.1.0 or later. */
+	tileset?: never;
+};
 
 /**
  * Historical v4.0.0 frame snapshot.

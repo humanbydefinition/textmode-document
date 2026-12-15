@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 import { sha256 } from '@noble/hashes/sha2.js';
+import { collectGraphemes } from 'unicode-segmenter/grapheme';
 import type { CanonicalTextmodeDocumentTilesetReference } from './types/canonical.js';
 import type { TextmodeDocumentTilesetColorMode } from './types/wire.js';
 
@@ -46,14 +47,6 @@ export interface ParseTilesetCharMapOptions {
 	columns: number;
 	/** Total number of mapped tiles in the sheet. */
 	count: number;
-}
-
-interface GraphemeSegmenter {
-	segment(input: string): Iterable<{ segment: string }>;
-}
-
-interface IntlWithSegmenter {
-	Segmenter?: new (locales?: string | string[], options?: { granularity: 'grapheme' }) => GraphemeSegmenter;
 }
 
 /**
@@ -238,7 +231,8 @@ export function autoAssignTilesetCharacters(count: number): string[] {
  * Parse and validate a `.char` file string against tileset column and tile count geometry.
  *
  * Strips an optional leading UTF-8 BOM, splits on CRLF/LF/CR, drops at most one trailing empty line,
- * preserves spaces literally, segments lines into grapheme clusters, and checks row counts and uniqueness.
+ * and preserves spaces literally. Uses Unicode 17.0 extended grapheme clusters in all runtimes.
+ * Checks row counts and character uniqueness.
  *
  * @param text - UTF-8 `.char` file text.
  * @param options - Expected columns per row and total tile count.
@@ -270,19 +264,12 @@ export function parseTilesetCharMap(text: string, options: ParseTilesetCharMapOp
 		throw new Error(`Tileset map must contain exactly ${expectedRows} row(s) for ${count} mapped tile(s).`);
 	}
 
-	const SegmenterCtor = typeof Intl !== 'undefined' ? (Intl as unknown as IntlWithSegmenter).Segmenter : undefined;
-	const segmenter =
-		typeof SegmenterCtor === 'function' ? new SegmenterCtor(undefined, { granularity: 'grapheme' }) : null;
-
 	const characters: string[] = [];
 	const seen = new Map<string, number>();
 	let remaining = count;
 
 	for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
-		const rowText = rows[rowIndex];
-		const rowChars = segmenter
-			? Array.from(segmenter.segment(rowText), (part) => part.segment)
-			: Array.from(rowText);
+		const rowChars = collectGraphemes(rows[rowIndex]);
 		const expectedCells = Math.min(columns, remaining);
 		if (rowChars.length !== expectedCells) {
 			throw new Error(`Tileset map row ${rowIndex + 1} must contain exactly ${expectedCells} character cell(s).`);

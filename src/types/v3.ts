@@ -1,11 +1,12 @@
-import type { TextmodeDocumentFormat, TextmodeDocumentLayer, TextmodeDocumentMetadata } from './wire.js';
+import type { TextmodeDocumentFormat, TextmodeDocumentMetadata } from './wire.js';
+import type { TextmodeV40DocumentLayer } from './v4.js';
 
 /**
- * Historical v3.0 layer. Font references were not part of this version.
+ * Historical v3.0 layer without glyph source references.
  *
  * @category Historical formats
  */
-export type TextmodeV3DocumentLayer = Omit<TextmodeDocumentLayer, 'font'>;
+export type TextmodeV3DocumentLayer = Omit<TextmodeV40DocumentLayer, 'font'>;
 
 /**
  * Historical v3.0 wire document; decoding returns canonical v4 frames.
@@ -32,5 +33,5 @@ export interface TextmodeV31DocumentJSON extends Omit<TextmodeV3DocumentJSON, 'f
 	/** Historical wire format version. */
 	formatVersion: '3.1.0';
 	/** Layer snapshots in bottom-first order. */
-	layers: TextmodeDocumentLayer[];
+	layers: TextmodeV40DocumentLayer[];
 }

@@ -20,7 +20,8 @@ function parseTilesetCharMap(text, options): string[];
 Parse and validate a `.char` file string against tileset column and tile count geometry.
 
 Strips an optional leading UTF-8 BOM, splits on CRLF/LF/CR, drops at most one trailing empty line,
-preserves spaces literally, segments lines into grapheme clusters, and checks row counts and uniqueness.
+and preserves spaces literally. Uses Unicode 17.0 extended grapheme clusters in all runtimes.
+Checks row counts and character uniqueness.
 
 ## Parameters
 

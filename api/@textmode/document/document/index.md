@@ -89,8 +89,8 @@ Identify and describe supported historical document versions.
 | [TextmodeV3DocumentJSON](interfaces/TextmodeV3DocumentJSON.md) | Historical v3.0 wire document; decoding returns canonical v4 frames. |
 | [TextmodeV40DocumentFrame](interfaces/TextmodeV40DocumentFrame.md) | Historical v4.0.0 frame snapshot. |
 | [TextmodeV40DocumentJSON](interfaces/TextmodeV40DocumentJSON.md) | Historical textmode.document 4.0.0 payload accepted for migration to 4.1.0. |
-| [TextmodeV3DocumentLayer](type-aliases/TextmodeV3DocumentLayer.md) | Historical v3.0 layer. Font references were not part of this version. |
-| [TextmodeV40DocumentLayer](type-aliases/TextmodeV40DocumentLayer.md) | Historical v4.0.0 layer snapshot (SFNT fonts only, no tileset field). |
+| [TextmodeV3DocumentLayer](type-aliases/TextmodeV3DocumentLayer.md) | Historical v3.0 layer without glyph source references. |
+| [TextmodeV40DocumentLayer](type-aliases/TextmodeV40DocumentLayer.md) | Historical v4.0.0 layer snapshot with an optional SFNT font reference. |
 | [LEGACY\_TEXTMODE\_ALL\_VERSION](variables/LEGACY_TEXTMODE_ALL_VERSION.md) | Legacy layer-stack schema revision. |
 | [LEGACY\_TEXTMODE\_LAYER\_FORMAT](variables/LEGACY_TEXTMODE_LAYER_FORMAT.md) | Legacy format discriminator accepted by the compatibility decoder. |
 | [LEGACY\_TEXTMODE\_SELECTED\_VERSION](variables/LEGACY_TEXTMODE_SELECTED_VERSION.md) | Legacy selected-layer schema revision. |

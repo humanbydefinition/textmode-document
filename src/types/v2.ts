@@ -3,8 +3,8 @@ import type {
 	TextmodeDocumentMetadata,
 	TextmodeDocumentGrid,
 	TextmodeDocumentCellCollection,
-	TextmodeDocumentLayer,
 } from './wire.js';
+import type { TextmodeV40DocumentLayer } from './v4.js';
 
 /**
  * Selected-layer payload in the historical v2 wire format.
@@ -23,7 +23,7 @@ export interface TextmodeV2SelectedDocumentLayer {
  *
  * @category Historical formats
  */
-export interface TextmodeV2DocumentLayer extends TextmodeDocumentLayer {
+export interface TextmodeV2DocumentLayer extends TextmodeV40DocumentLayer {
 	/** Horizontal pixel offset. */
 	offsetX: number;
 	/** Vertical pixel offset. */

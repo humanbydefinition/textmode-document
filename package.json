@@ -111,6 +111,7 @@
 	},
 	"prettier": "@textmode/lint/prettier",
 	"dependencies": {
-		"@noble/hashes": "2.4.0"
+		"@noble/hashes": "2.4.0",
+		"unicode-segmenter": "0.17.3"
 	}
 }

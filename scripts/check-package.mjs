@@ -40,7 +40,9 @@ import v31Schema from '@textmode/document/schema/3.1' with { type: 'json' };
 import v40Schema from '@textmode/document/schema/4.0' with { type: 'json' };
 import currentSchema from '@textmode/document/schema/4.1' with { type: 'json' };
 import { identifySfntFont } from '@textmode/document/font';
-import { identifyTileset, autoAssignTilesetCharacters, parseTilesetCharMap } from '@textmode/document/tileset';
+Reflect.deleteProperty(Intl, 'Segmenter');
+assert.equal(typeof Intl.Segmenter, 'undefined');
+const { identifyTileset, autoAssignTilesetCharacters, parseTilesetCharMap } = await import('@textmode/document/tileset');
 assert.equal(v31Schema.properties.formatVersion.const, '3.1.0');
 assert.equal(v40Schema.properties.formatVersion.const, '4.0.0');
 assert.equal(currentSchema.$id, 'https://textmode.art/schemas/textmode-document-4.1.schema.json');
@@ -51,6 +53,12 @@ const tsId = identifyTileset({ tileWidth: 1, tileHeight: 1, characters: ['A'], t
 assert.equal(tsId.ok, true);
 assert.deepEqual(autoAssignTilesetCharacters(2), [' ', '!']);
 assert.deepEqual(parseTilesetCharMap('AB\\n', { columns: 2, count: 2 }), ['A', 'B']);
+const glyphs = ['e\\u0301', '👨‍👩‍👧‍👦', '🇩🇪'];
+assert.deepEqual(parseTilesetCharMap(glyphs.join(''), { columns: 3, count: 3 }), glyphs);
+assert.throws(
+	() => parseTilesetCharMap(glyphs[0], { columns: 2, count: 2 }),
+	/exactly 2 character cell/
+);
 assert.equal(typeof globalThis.document, 'undefined');
 assert.equal(typeof globalThis.window, 'undefined');
 assert.equal(protocol.TEXTMODE_DOCUMENT_FORMAT_VERSION, '4.1.0');
@@ -74,7 +82,7 @@ assert.throws(() => import.meta.resolve('@textmode/document/fixtures/v2/selected
 	);
 	execFileSync(process.execPath, ['check.mjs'], { cwd: temporary, stdio: 'pipe' });
 	const manifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
-	assert.deepEqual(Object.keys(manifest.dependencies ?? {}), ['@noble/hashes']);
+	assert.deepEqual(Object.keys(manifest.dependencies ?? {}), ['@noble/hashes', 'unicode-segmenter']);
 	assert.equal(Object.keys(manifest.peerDependencies ?? {}).length, 0);
 	const source = readFileSync(path.join(root, 'src/index.ts'), 'utf8');
 	const names = /export type \{([\s\S]*?)\} from/.exec(source)[1];
@@ -86,17 +94,44 @@ import v3Schema from '@textmode/document/schema/3.0';
 import v31Schema from '@textmode/document/schema/3.1';
 import v4Schema from '@textmode/document/schema/4.0';
 import v41Schema from '@textmode/document/schema/4.1';
-import type { TextmodeDocumentFrame, CanonicalTextmodeDocumentFrame, TextmodeDocumentJSON, TextmodeV3DocumentJSON, TextmodeV31DocumentJSON, TextmodeV40DocumentJSON } from '@textmode/document';
+import type {
+	CanonicalTextmodeDocumentFrame,
+	LegacyTextmodeAllDocumentJSON,
+	TextmodeDocumentFrame,
+	TextmodeDocumentJSON,
+	TextmodeDocumentLayer,
+	TextmodeDocumentTilesetReference,
+	TextmodeV2AllDocumentJSON,
+	TextmodeV3DocumentJSON,
+	TextmodeV31DocumentJSON,
+	TextmodeV40DocumentJSON,
+	TextmodeV40DocumentLayer,
+} from '@textmode/document';
 const frame: TextmodeDocumentFrame = { durationMs: 1000 / 60, layers: [] };
 const canonicalFrame: CanonicalTextmodeDocumentFrame = { durationMs: frame.durationMs, layers: [] };
-const current: TextmodeDocumentJSON = { format: 'textmode.document', formatVersion: '4.1.0', frames: [canonicalFrame] };
+declare const layer: TextmodeV40DocumentLayer;
+declare const tileset: TextmodeDocumentTilesetReference;
+const tilesetLayer = { ...layer, tileset } satisfies TextmodeDocumentLayer;
+const tilesetFrame: TextmodeDocumentFrame = { ...frame, layers: [tilesetLayer] };
+const current: TextmodeDocumentJSON = { format: 'textmode.document', formatVersion: '4.1.0', frames: [canonicalFrame, tilesetFrame] };
 // @ts-expect-error Canonical and latest wire documents have no root layers alias.
 current.layers;
-const old: TextmodeV3DocumentJSON = { format: 'textmode.document', formatVersion: '3.0.0', layers: [] };
+const canvas = { width: 1, height: 1 };
+const legacy: LegacyTextmodeAllDocumentJSON = { format: 'textmode.layer', formatVersion: '1.1.0', canvas, layers: [layer] };
+const old2: TextmodeV2AllDocumentJSON = { format: 'textmode.document', formatVersion: '2.0.0', target: 'all', canvas, layers: [layer] };
+const old: TextmodeV3DocumentJSON = { format: 'textmode.document', formatVersion: '3.0.0', layers: [layer] };
 const old31: TextmodeV31DocumentJSON = { ...old, formatVersion: '3.1.0' };
-const old40: TextmodeV40DocumentJSON = { format: 'textmode.document', formatVersion: '4.0.0', frames: [{ durationMs: 100, layers: [] }] };
-void old31;
-void old40;
+const old40: TextmodeV40DocumentJSON = { format: 'textmode.document', formatVersion: '4.0.0', frames: [{ durationMs: 100, layers: [layer] }] };
+// @ts-expect-error Legacy 1.1 cannot encode tileset references.
+legacy.layers.push(tilesetLayer);
+// @ts-expect-error Version 2.0 cannot encode tileset references.
+old2.layers.push(tilesetLayer);
+// @ts-expect-error Version 3.0 cannot encode tileset references.
+old.layers.push(tilesetLayer);
+// @ts-expect-error Version 3.1 cannot encode tileset references.
+old31.layers.push(tilesetLayer);
+// @ts-expect-error Version 4.0 cannot encode tileset references.
+old40.frames[0].layers.push(tilesetLayer);
 void v31Schema.$id;
 void v4Schema.$id;
 void v41Schema.$id;

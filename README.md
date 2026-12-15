@@ -21,7 +21,7 @@ Install the published package from npm:
 npm install @textmode/document
 ```
 
-The package uses ECMAScript modules (ESM). The decoder has no runtime dependencies. The separate `@textmode/document/tileset` entry point uses `@noble/hashes` to identify tilesets.
+The package uses ECMAScript modules (ESM). The decoder has no runtime dependencies. The separate `@textmode/document/tileset` entry point uses `@noble/hashes` to identify tilesets and `unicode-segmenter` to parse `.char` maps with the same grapheme rules across runtimes.
 
 ## Decode a document
 

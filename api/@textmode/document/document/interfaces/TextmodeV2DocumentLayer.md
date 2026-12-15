@@ -18,7 +18,7 @@ Layer fields required by the v2 wire format and validated during migration.
 
 ## Extends
 
-- [`TextmodeDocumentLayer`](TextmodeDocumentLayer.md)
+- [`TextmodeV40DocumentLayer`](../type-aliases/TextmodeV40DocumentLayer.md)
 
 ## Properties
 
@@ -33,5 +33,5 @@ Layer fields required by the v2 wire format and validated during migration.
 | <a id="property-offsety"></a> `offsetY` | `number` | Vertical pixel offset. | [`TextmodeDocumentLayer`](TextmodeDocumentLayer.md).[`offsetY`](TextmodeDocumentLayer.md#property-offsety) | - |
 | <a id="property-opacity"></a> `opacity` | `number` | Layer opacity from 0 through 1, independent of cell alpha. | - | [`TextmodeDocumentLayer`](TextmodeDocumentLayer.md).[`opacity`](TextmodeDocumentLayer.md#property-opacity) |
 | <a id="property-rotationz"></a> `rotationZ` | `number` | Layer rotation in degrees. | [`TextmodeDocumentLayer`](TextmodeDocumentLayer.md).[`rotationZ`](TextmodeDocumentLayer.md#property-rotationz) | - |
-| <a id="property-tileset"></a> `tileset?` | [`TextmodeDocumentTilesetReference`](TextmodeDocumentTilesetReference.md) | Optional source-tileset identity; mutually exclusive with font. | - | [`TextmodeDocumentLayer`](TextmodeDocumentLayer.md).[`tileset`](TextmodeDocumentLayer.md#property-tileset) |
+| <a id="property-tileset"></a> `tileset?` | `undefined` | Tileset references require format 4.1.0 or later. | - | `TextmodeV40DocumentLayer.tileset` |
 | <a id="property-visible"></a> `visible` | `boolean` | Whether the layer is visible; hidden cells remain stored. | - | [`TextmodeDocumentLayer`](TextmodeDocumentLayer.md).[`visible`](TextmodeDocumentLayer.md#property-visible) |
