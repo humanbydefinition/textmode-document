@@ -10,7 +10,7 @@ export const TEXTMODE_DOCUMENT_FORMAT = 'textmode.document' as const;
  *
  * @category Format constants
  */
-export const TEXTMODE_DOCUMENT_FORMAT_VERSION = '4.0.0' as const;
+export const TEXTMODE_DOCUMENT_FORMAT_VERSION = '4.1.0' as const;
 
 /**
  * Legacy format discriminator accepted by the compatibility decoder.
@@ -39,6 +39,13 @@ export const LEGACY_TEXTMODE_ALL_VERSION = '1.1.0' as const;
  * @category Format constants
  */
 export const TEXTMODE_OBJECT_ROWS_ENCODING = 'object-rows-v1' as const;
+
+/**
+ * Supported tileset color rendering modes on portable layers.
+ *
+ * @category Format constants
+ */
+export const TEXTMODE_TILESET_COLOR_MODES = ['remap', 'native'] as const;
 
 /**
  * Default protocol safety limits. Product-specific limits belong to callers.

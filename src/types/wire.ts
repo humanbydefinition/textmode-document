@@ -2,6 +2,7 @@ import type {
 	TEXTMODE_DOCUMENT_FORMAT,
 	TEXTMODE_DOCUMENT_FORMAT_VERSION,
 	TEXTMODE_OBJECT_ROWS_ENCODING,
+	TEXTMODE_TILESET_COLOR_MODES,
 } from '../constants.js';
 
 /**
@@ -134,13 +135,39 @@ export interface TextmodeDocumentFontReference {
 }
 
 /**
+ * Color rendering mode for a bitmap tileset layer.
+ *
+ * - `remap`: monochrome mask remapped to each cell's foreground and background colors.
+ * - `native`: tiles render their authored RGBA pixel colors (`useTileColors(true)` in textmode.js).
+ *
+ * @category Document format
+ */
+export type TextmodeDocumentTilesetColorMode = (typeof TEXTMODE_TILESET_COLOR_MODES)[number];
+
+/**
+ * Portable identity of a canonical bitmap tileset. Matching uses only id.
+ *
+ * @category Document format
+ */
+export interface TextmodeDocumentTilesetReference {
+	/** Complete canonical tileset identity, including a lowercase SHA-256 digest. */
+	id: `tileset-v1-sha256:${string}`;
+	/** Optional display name; do not use it for identity matching. */
+	name?: string;
+	/** Optional tileset color mode; defaults to `remap` when omitted. */
+	colorMode?: TextmodeDocumentTilesetColorMode;
+}
+
+/**
  * Complete layer snapshot with presentation, grid, and cell data.
  *
  * @category Document format
  */
 export interface TextmodeDocumentLayer {
-	/** Optional source-font identity; the font bytes are not embedded. */
+	/** Optional source-font identity; mutually exclusive with tileset. */
 	font?: TextmodeDocumentFontReference;
+	/** Optional source-tileset identity; mutually exclusive with font. */
+	tileset?: TextmodeDocumentTilesetReference;
 	/** Nonempty ID, unique within a frame and reusable across frames. */
 	id: string;
 	/** Whether the layer is visible; hidden cells remain stored. */

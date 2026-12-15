@@ -1,7 +1,7 @@
 {
 	"name": "@textmode/document",
-	"version": "4.0.0",
-	"description": "Portable textmode document format, JSON Schema, font identities, and dependency-free decoder.",
+	"version": "4.1.0",
+	"description": "Portable textmode document format, JSON Schema, font and tileset identities, and dependency-free decoder.",
 	"license": "CC0-1.0",
 	"author": "humanbydefinition <hello@textmode.art> (https://code.textmode.art)",
 	"type": "module",
@@ -41,6 +41,10 @@
 			"types": "./dist/font.d.ts",
 			"import": "./dist/font.js"
 		},
+		"./tileset": {
+			"types": "./dist/tileset.d.ts",
+			"import": "./dist/tileset.js"
+		},
 		"./schema/3.1": {
 			"types": "./schemas/3.1/schema.d.ts",
 			"default": "./schemas/3.1/schema.json"
@@ -48,6 +52,10 @@
 		"./schema/4.0": {
 			"types": "./schemas/4.0/schema.d.ts",
 			"default": "./schemas/4.0/schema.json"
+		},
+		"./schema/4.1": {
+			"types": "./schemas/4.1/schema.d.ts",
+			"default": "./schemas/4.1/schema.json"
 		}
 	},
 	"files": [
@@ -61,7 +69,9 @@
 		"schemas/3.1/schema.json",
 		"schemas/3.1/schema.d.ts",
 		"schemas/4.0/schema.json",
-		"schemas/4.0/schema.d.ts"
+		"schemas/4.0/schema.d.ts",
+		"schemas/4.1/schema.json",
+		"schemas/4.1/schema.d.ts"
 	],
 	"publishConfig": {
 		"access": "public"
@@ -101,6 +111,7 @@
 	},
 	"prettier": "@textmode/lint/prettier",
 	"dependencies": {
-		"@noble/hashes": "2.5.0"
+		"@noble/hashes": "2.5.0",
+		"unicode-segmenter": "0.17.3"
 	}
 }

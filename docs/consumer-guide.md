@@ -1,5 +1,7 @@
 # Consumer guide
 
+Use this guide to decode, validate, and write `textmode.document` 4.1 files. It includes examples of still images, animations, and layers that reference external assets.
+
 ## Choose a decoder
 
 Use `parseTextmodeDocumentJSON(text, options)` when you know the file is a
@@ -21,7 +23,6 @@ if (!parsed.ok) {
 	['textmode.document', 'textmode.layer'].includes(parsed.value.format)
 ) {
 	const result = decodeTextmodeDocument(parsed.value, {
-		acceptLegacy: true,
 		limits: { maxCells: 16384, maxLayers: 64 },
 	});
 	console.log(result);
@@ -36,8 +37,9 @@ valid textmode document.
 
 ## Handle results and budgets
 
-Invalid input returns `{ ok: false, error }`. The error includes a `code`,
-`message`, and sometimes a JSON path, such as `$.layer.cells.rows[0][0].foreground`.
+On success, the decoder returns `{ ok: true, document, warnings }`. The normalized document always has `formatVersion: "4.1.0"` and stores every layer inside `document.frames`.
+
+On failure, the decoder returns `{ ok: false, error }`. The error includes a `code`, a `message`, and sometimes a JSON path, such as `$.frames[0].layers[0].tileset.id`.
 
 | Code                   | Meaning                                                           |
 | ---------------------- | ----------------------------------------------------------------- |
@@ -49,46 +51,37 @@ Invalid input returns `{ ok: false, error }`. The error includes a `code`,
 | `UNSUPPORTED_ENCODING` | The cell encoding is unsupported.                                 |
 | `LIMIT_EXCEEDED`       | A resource budget or safe numeric range is exceeded.              |
 
-Successful results contain a canonical v4 `document` and a `warnings` array.
-Migrated `textmode.layer` v1 files return `LEGACY_DOCUMENT_MIGRATED`. Set
-`acceptLegacy: false` to reject them; the default is `true`. Supported v2, v3.0, and v3.1 files
-remain readable and return `DOCUMENT_VERSION_MIGRATED`. Older inputs become one
-100 ms frame. Duplicate older layer IDs receive collision-free decimal IDs and
-`LAYER_ID_REASSIGNED` warnings with their original paths. Invalid native v4 IDs
-are rejected. See the [migration rules](specification-4.0.md#historical-migration).
+### Read older documents
 
-After decoding, your app must check its own requirements, such as available fonts
-and supported blend modes. The decoder normalizes known values and omits unknown
-properties, so decoding and serializing does not preserve extensions. The format
-can identify the source font; it does not embed font files or store post-processing.
-Every successful result uses `document.frames`, including migrated still files.
-There is no root `document.layers` alias.
+Format 4.0 files keep their frames, durations, layer IDs, and font references. The decoder returns `DOCUMENT_VERSION_MIGRATED` and drops unknown properties, including any `tileset` field in a 4.0 file. Duplicate layer IDs within a frame are invalid in both 4.0 and 4.1.
 
-Set limits to positive safe integers. Invalid limit configuration throws
-`TypeError`. See the [default limits](specification-4.0.md#validation-budgets-and-compatibility).
+Supported 2.0, 3.0, and 3.1 files become one 100 ms frame and return `DOCUMENT_VERSION_MIGRATED`. Supported `textmode.layer` 1.x files also become one 100 ms frame and return `LEGACY_DOCUMENT_MIGRATED`. Set `acceptLegacy: false` to reject `textmode.layer` files.
 
-Check file size before reading: decoder limits apply after JSON parsing and do not
-limit input bytes or parser memory. Choose budgets for your app and check for
-cancellation between reading, decoding, and importing. The library is synchronous;
-you can decode large files in a worker.
+When a document from before 4.0 has duplicate layer IDs, the decoder assigns unused decimal IDs and returns `LAYER_ID_REASSIGNED` warnings with the original paths. See [migration to 4.1](specification-4.1.md#historical-migration) for the full rules.
+
+### Set resource limits
+
+Set limits to positive safe integers. Invalid settings cause the decoder to throw `TypeError`. See the [default decoder limits](specification-4.0.md#validation-budgets-and-compatibility). The `maxMetadataStringLength` limit also applies to tileset names in 4.1.
+
+Check file size before reading. Decoder limits apply after JSON parsing. The decoder runs synchronously, so use a worker if large files would block your app. Check for cancellation between reading, decoding, and importing.
 
 ## Use JSON Schema
 
-Node 24 can import the schema with an import attribute:
+Use the 4.1 schema to validate documents you write in 4.1. To validate an older input before decoding, use the schema that matches its format version if one is available. You can import the 4.1 schema in Node.js 24 with a JSON import attribute.
 
 ```js
-import schema from '@textmode/document/schema/4.0' with { type: 'json' };
+import schema from '@textmode/document/schema/4.1' with { type: 'json' };
 ```
 
 Bundlers may use different JSON import syntax. Tools that read files can resolve
 the same package subpath. All references within the schema are local.
 
-For example, with Ajv installed in the consumer:
+Compile the schema with Ajv and `ajv-formats` to check structure and timestamp formats.
 
 ```js
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import schema from '@textmode/document/schema/4.0' with { type: 'json' };
+import schema from '@textmode/document/schema/4.1' with { type: 'json' };
 
 const ajv = new Ajv2020({ validateFormats: true });
 addFormats(ajv, { mode: 'full' });
@@ -103,6 +96,8 @@ schema; for example, the schema's glyph `maxLength` remains 64.
 
 ## Read and write frames
 
+Read `document.frames` in playback order. Each frame is a complete snapshot, and a still image uses one frame.
+
 ```js
 import { parseTextmodeDocumentJSON } from '@textmode/document';
 
@@ -115,21 +110,59 @@ if (result.ok) {
 }
 ```
 
-Frames are independent complete snapshots. Do not carry absent layers into the
-next frame. IDs must be unique within a frame and can recur across frames.
-Check timing precision and layer-model support before import. Applications must
-report unsupported meaningful data rather than silently dropping frames,
-rounding durations, or changing presentation. See the
-[consumer compatibility requirements](specification-4.0.md#consumer-compatibility).
+Draw only the layers in the current frame. IDs must be unique within a frame and can recur across frames. To write a 4.1 file, serialize the normalized document or build a document with `formatVersion: "4.1.0"`.
 
-## Complete still document
+Before import, check whether your app supports the timing, layer order, blend modes, and referenced fonts or tilesets. If your app cannot reproduce meaningful data, report the issue and ask for an explicit conversion. See the [shared consumer compatibility rules](specification-4.0.md#consumer-compatibility).
+
+### Identify a font
+
+Use the font entry point with decoded SFNT bytes. If your loader reads Web Open Font Format (WOFF), decode the font before calling `identifySfntFont`.
+
+```ts
+import { identifySfntFont } from '@textmode/document/font';
+
+const result = identifySfntFont(decodedSfntBytes);
+if (result.ok) layer.font = result.font;
+```
+
+Match assets by their complete `font.id` and use `font.name` for display. See the [font identity rules](specification-4.0.md#font-identity).
+
+### Add a tileset reference
+
+In 4.1, a layer can reference one font or one bitmap tileset. To reference a tileset, pass its native tile dimensions, character map, and packed RGBA pixel data to `identifyTileset`. Keep the tileset asset available to your app. The document stores the reference only.
+
+This example identifies a one-pixel red tile mapped to `A`. On success, assign `result.tileset` to `layer.tileset` on a layer without a `font` field. Set a cell's `character` to `"A"` to draw the tile.
+
+```ts
+import { identifyTileset } from '@textmode/document/tileset';
+
+const result = identifyTileset({
+	tileWidth: 1,
+	tileHeight: 1,
+	characters: ['A'],
+	tilePixels: new Uint8Array([255, 0, 0, 255]),
+	colorMode: 'native',
+});
+
+if (result.ok) console.log(result.tileset);
+```
+
+With `native`, the tile keeps its red pixel even if the cell's foreground is blue. With `remap`, the default mode, the tile acts as a mask for the cell's foreground and background colors, so the opaque pixel draws in blue. When writing occupied `native` cells, use a foreground color with nonzero alpha. If both cell colors have zero alpha, the cell counts as empty.
+
+Resolve the asset with the complete `tileset.id`. Use `tileset.name` for display. See the [tileset color and identity rules](specification-4.1.md#layer-glyph-sources-font-and-tileset).
+
+## Complete document examples
+
+Each example is a complete 4.1 document that you can validate and decode.
+
+### Complete still document
 
 One frame uses the same shape as an animation. Each layer is complete.
 
 ```json
 {
 	"format": "textmode.document",
-	"formatVersion": "4.0.0",
+	"formatVersion": "4.1.0",
 	"frames": [
 		{
 			"durationMs": 100,
@@ -175,14 +208,14 @@ One frame uses the same shape as an animation. Each layer is complete.
 }
 ```
 
-## Variable timing, changing layers, and blank intervals
+### Variable timing, changing layers, and blank intervals
 
 This sequence changes from two layers to one, then a blank frame, then two layers in a different order. The same ID connects logical layers across frames. Fonts and grids remain local to each layer snapshot.
 
 ```json
 {
 	"format": "textmode.document",
-	"formatVersion": "4.0.0",
+	"formatVersion": "4.1.0",
 	"frames": [
 		{
 			"durationMs": 16.666666666666668,
@@ -413,14 +446,14 @@ This sequence changes from two layers to one, then a blank frame, then two layer
 }
 ```
 
-## Wholly blank document
+### Wholly blank document
 
 This valid document has no intrinsic pixel dimensions. The receiving application must supply them.
 
 ```json
 {
 	"format": "textmode.document",
-	"formatVersion": "4.0.0",
+	"formatVersion": "4.1.0",
 	"frames": [
 		{
 			"durationMs": 100,
@@ -429,19 +462,3 @@ This valid document has no intrinsic pixel dimensions. The receiving application
 	]
 }
 ```
-
-## Identify a font
-
-Use the separate font entry point with decoded SFNT bytes. WOFF decoding belongs
-to the font loader. Identification is synchronous and does not require a renderer.
-
-```ts
-import { identifySfntFont } from '@textmode/document/font';
-
-const result = identifySfntFont(decodedSfntBytes);
-if (result.ok) layer.font = result.font;
-```
-
-Match the complete `font.id`. Use `font.name` only for display. Missing references
-remain valid. Do not infer an ID from a filename, app label, or glyph coverage.
-See the [font identity contract](specification-4.0.md#font-identity).

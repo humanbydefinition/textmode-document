@@ -28,9 +28,9 @@ import type {
 
 /**
  * Decode a parsed value and normalize known document fields.
- * Supports textmode.document v2, v3.0, v3.1, and v4, and textmode.layer
- * v1 by default. Historical documents become a single 100 ms frame. Unknown
- * fields are omitted, and colors and cell rotations are normalized.
+ * Supports textmode.document v2, v3.0, v3.1, v4.0, and v4.1, and textmode.layer
+ * v1 by default. Historical single-frame documents become a single 100 ms frame.
+ * Unknown fields are omitted, and colors and cell rotations are normalized.
  *
  * @param value - Parsed value to validate and decode.
  * @param options - Legacy format policy and resource budget overrides.
@@ -65,16 +65,16 @@ export function decodeTextmodeDocument(
 
 		const version = requireString(root.formatVersion, '$.formatVersion');
 		const warnings: TextmodeDocumentWarning[] = [];
-		const frames =
-			!legacy && version === TEXTMODE_DOCUMENT_FORMAT_VERSION
-				? decodeV4Frames(root, context)
-				: [{ durationMs: 100, layers: decodeHistoricalDocument(root, context, legacy) }];
+		const isV4 = !legacy && (version === TEXTMODE_DOCUMENT_FORMAT_VERSION || version === '4.0.0');
+		const frames = isV4
+			? decodeV4Frames(root, context, version === TEXTMODE_DOCUMENT_FORMAT_VERSION)
+			: [{ durationMs: 100, layers: decodeHistoricalDocument(root, context, legacy) }];
 		if (legacy || version !== TEXTMODE_DOCUMENT_FORMAT_VERSION) {
 			warnings.push({
 				code: legacy ? 'LEGACY_DOCUMENT_MIGRATED' : 'DOCUMENT_VERSION_MIGRATED',
 				message: `Migrated ${format} ${version} to textmode.document ${TEXTMODE_DOCUMENT_FORMAT_VERSION}.`,
 			});
-			reassignDuplicateIds(frames[0].layers, context, warnings);
+			if (!isV4) reassignDuplicateIds(frames[0].layers, context, warnings);
 		}
 		return {
 			ok: true,
