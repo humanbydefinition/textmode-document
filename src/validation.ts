@@ -210,19 +210,23 @@ export function requireCharacter(value: unknown, path: string, limits: ResolvedL
 	return character;
 }
 
-function assertWellFormedUnicode(value: string, path: string): void {
+export function assertWellFormedUnicode(
+	value: string,
+	path: string,
+	message = 'Glyph strings must not contain unpaired surrogates.'
+): void {
 	for (let index = 0; index < value.length; index++) {
 		const codeUnit = value.charCodeAt(index);
 		if (codeUnit >= 0xd800 && codeUnit <= 0xdbff) {
 			const next = value.charCodeAt(index + 1);
 			if (!Number.isInteger(next) || next < 0xdc00 || next > 0xdfff) {
-				fail('INVALID_DOCUMENT', 'Glyph strings must not contain unpaired surrogates.', path);
+				fail('INVALID_DOCUMENT', message, path);
 			}
 			index++;
 			continue;
 		}
 		if (codeUnit >= 0xdc00 && codeUnit <= 0xdfff) {
-			fail('INVALID_DOCUMENT', 'Glyph strings must not contain unpaired surrogates.', path);
+			fail('INVALID_DOCUMENT', message, path);
 		}
 	}
 }

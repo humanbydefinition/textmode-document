@@ -32,6 +32,7 @@ export {
 	TEXTMODE_DOCUMENT_FORMAT,
 	TEXTMODE_DOCUMENT_FORMAT_VERSION,
 	TEXTMODE_OBJECT_ROWS_ENCODING,
+	TEXTMODE_TILESET_COLOR_MODES,
 } from './constants.js';
 export { decodeTextmodeDocument, parseTextmodeDocumentJSON } from './decode.js';
 export { parseJSON } from './parse.js';
@@ -41,7 +42,11 @@ export type {
 	CanonicalTextmodeDocument,
 	CanonicalTextmodeDocumentLayer,
 	CanonicalTextmodeDocumentFrame,
+	CanonicalTextmodeDocumentTilesetReference,
 	TextmodeDocumentFrame,
+	TextmodeV40DocumentFrame,
+	TextmodeV40DocumentJSON,
+	TextmodeV40DocumentLayer,
 	TextmodeV3DocumentJSON,
 	TextmodeV31DocumentJSON,
 	TextmodeV3DocumentLayer,
@@ -69,6 +74,8 @@ export type {
 	TextmodeDocumentMetadata,
 	TextmodeDocumentParseResult,
 	TextmodeDocumentRGBAColor,
+	TextmodeDocumentTilesetColorMode,
+	TextmodeDocumentTilesetReference,
 	TextmodeDocumentVersion,
 	TextmodeDocumentWarning,
 } from './types/index.js';

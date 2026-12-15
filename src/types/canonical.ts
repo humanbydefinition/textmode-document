@@ -4,6 +4,8 @@ import type {
 	TextmodeDocumentLayer,
 	TextmodeDocumentJSON,
 	TextmodeDocumentFrame,
+	TextmodeDocumentTilesetColorMode,
+	TextmodeDocumentTilesetReference,
 } from './wire.js';
 import type { TEXTMODE_OBJECT_ROWS_ENCODING } from '../constants.js';
 
@@ -30,11 +32,22 @@ export interface CanonicalTextmodeCellCollection {
 	rows: CanonicalTextmodeCell[][];
 }
 /**
- * Decoded layer with canonical cells.
+ * Decoded tileset reference with explicit canonical color mode.
  *
  * @category Decoded documents
  */
-export interface CanonicalTextmodeDocumentLayer extends Omit<TextmodeDocumentLayer, 'cells'> {
+export interface CanonicalTextmodeDocumentTilesetReference extends Omit<TextmodeDocumentTilesetReference, 'colorMode'> {
+	/** Resolved tileset color mode (`remap` when omitted in wire input). */
+	colorMode: TextmodeDocumentTilesetColorMode;
+}
+/**
+ * Decoded layer with canonical cells and tileset references.
+ *
+ * @category Decoded documents
+ */
+export interface CanonicalTextmodeDocumentLayer extends Omit<TextmodeDocumentLayer, 'cells' | 'tileset'> {
+	/** Optional canonical tileset reference; mutually exclusive with font. */
+	tileset?: CanonicalTextmodeDocumentTilesetReference;
 	/** Decoded dense cell collection. */
 	cells: CanonicalTextmodeCellCollection;
 }

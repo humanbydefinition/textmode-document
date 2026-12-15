@@ -1,6 +1,7 @@
 import { TEXTMODE_OBJECT_ROWS_ENCODING } from './constants.js';
 import {
 	assertCanvasMatchesGrid,
+	assertWellFormedUnicode,
 	checkedProduct,
 	decodeCanvas,
 	decodeColor,
@@ -24,8 +25,10 @@ import type {
 	CanonicalTextmodeCell,
 	CanonicalTextmodeCellCollection,
 	CanonicalTextmodeDocumentLayer,
+	CanonicalTextmodeDocumentTilesetReference,
 	TextmodeDocumentGrid,
 	TextmodeDocumentFontReference,
+	TextmodeDocumentTilesetColorMode,
 } from './types/index.js';
 
 /** Validate the historical selected-layer shape before migration. */
@@ -78,7 +81,8 @@ function decodeLayer(
 	path: string,
 	context: DecodeContext,
 	validatePixelExtent: boolean,
-	includeFont = false
+	includeFont = false,
+	includeTileset = false
 ): CanonicalTextmodeDocumentLayer {
 	const layer = requireRecord(value, path);
 	const grid = decodeGrid(layer.grid, `${path}.grid`);
@@ -87,9 +91,16 @@ function decodeLayer(
 		checkedProduct(grid.rows, grid.cellHeight, `${path}.grid.cellHeight`);
 	}
 
+	const hasFont = includeFont && layer.font !== undefined;
+	const hasTileset = includeTileset && layer.tileset !== undefined;
+	if (hasFont && hasTileset) {
+		fail('INVALID_DOCUMENT', 'A layer cannot specify both font and tileset.', `${path}.tileset`);
+	}
+
 	return {
 		id: decodeLayerId(layer.id, `${path}.id`, context.limits),
-		...(includeFont && layer.font !== undefined ? { font: decodeFont(layer.font, `${path}.font`, context) } : {}),
+		...(hasFont ? { font: decodeFont(layer.font, `${path}.font`, context) } : {}),
+		...(hasTileset ? { tileset: decodeTileset(layer.tileset, `${path}.tileset`, context) } : {}),
 		visible: requireBoolean(layer.visible, `${path}.visible`),
 		opacity: requireNumberInRange(layer.opacity, `${path}.opacity`, 0, 1),
 		blendMode: requireBoundedString(layer.blendMode, `${path}.blendMode`, context.limits.maxMetadataStringLength),
@@ -190,7 +201,11 @@ function rejectRootFields(root: UnknownRecord, keys: string[]): void {
 }
 
 /** Preflight all frame and layer counts before decoding any cell payload. */
-export function decodeV4Frames(root: UnknownRecord, context: DecodeContext): CanonicalTextmodeDocumentFrame[] {
+export function decodeV4Frames(
+	root: UnknownRecord,
+	context: DecodeContext,
+	includeTileset = true
+): CanonicalTextmodeDocumentFrame[] {
 	rejectRootFields(root, ['layers', 'target', 'layer', 'grid', 'canvas']);
 	const values = requireArray(root.frames, '$.frames');
 	if (values.length === 0) fail('INVALID_DOCUMENT', 'A document must contain at least one frame.', '$.frames');
@@ -235,7 +250,9 @@ export function decodeV4Frames(root: UnknownRecord, context: DecodeContext): Can
 	});
 	return frames.map(({ durationMs, layers, path }) => ({
 		durationMs,
-		layers: layers.map((value, index) => decodeLayer(value, `${path}.layers[${index}]`, context, true, true)),
+		layers: layers.map((value, index) =>
+			decodeLayer(value, `${path}.layers[${index}]`, context, true, true, includeTileset)
+		),
 	}));
 }
 
@@ -253,10 +270,45 @@ function decodeFont(value: unknown, path: string, context: DecodeContext): Textm
 	const id = requireString(font.id, `${path}.id`);
 	if (!/^sfnt-v1-sha256:[0-9a-f]{64}$/.test(id))
 		fail('INVALID_DOCUMENT', 'Expected a complete sfnt-v1-sha256 font identity.', `${path}.id`);
+	const name =
+		font.name === undefined
+			? undefined
+			: decodeDisplayName(font.name, `${path}.name`, context.limits.maxMetadataStringLength);
 	return {
 		id: id as TextmodeDocumentFontReference['id'],
-		...(font.name === undefined
-			? {}
-			: { name: requireBoundedString(font.name, `${path}.name`, context.limits.maxMetadataStringLength) }),
+		...(name === undefined ? {} : { name }),
 	};
+}
+
+function decodeTileset(
+	value: unknown,
+	path: string,
+	context: DecodeContext
+): CanonicalTextmodeDocumentTilesetReference {
+	const tileset = requireRecord(value, path);
+	const id = requireString(tileset.id, `${path}.id`);
+	if (!/^tileset-v1-sha256:[0-9a-f]{64}$/.test(id))
+		fail('INVALID_DOCUMENT', 'Expected a complete tileset-v1-sha256 tileset identity.', `${path}.id`);
+	const name =
+		tileset.name === undefined
+			? undefined
+			: decodeDisplayName(tileset.name, `${path}.name`, context.limits.maxMetadataStringLength);
+	let colorMode: TextmodeDocumentTilesetColorMode = 'remap';
+	if (tileset.colorMode !== undefined) {
+		const rawMode = requireString(tileset.colorMode, `${path}.colorMode`);
+		if (rawMode !== 'remap' && rawMode !== 'native')
+			fail('INVALID_DOCUMENT', 'Expected tileset colorMode to be "remap" or "native".', `${path}.colorMode`);
+		colorMode = rawMode;
+	}
+	return {
+		id: id as CanonicalTextmodeDocumentTilesetReference['id'],
+		...(name === undefined ? {} : { name }),
+		colorMode,
+	};
+}
+
+function decodeDisplayName(value: unknown, path: string, maxLength: number): string {
+	const name = requireBoundedString(value, path, maxLength);
+	assertWellFormedUnicode(name, path, 'Display names must not contain unpaired surrogates.');
+	return name;
 }
