@@ -83,7 +83,7 @@ describe('3.1 font references', () => {
 			ok: true,
 			warnings: [{ code: 'DOCUMENT_VERSION_MIGRATED' }],
 			document: {
-				formatVersion: '4.1.0',
+				formatVersion: '4.2.0',
 				frames: [{ durationMs: 100, layers: [{ font: { id, name: 'UrsaFont' } }] }],
 			},
 		});
@@ -110,6 +110,6 @@ describe('3.1 font references', () => {
 		const result = decodeTextmodeDocument({ ...doc, formatVersion: '3.0.0' });
 		if (!result.ok) throw Error(result.error.message);
 		expect(result.document.frames[0].layers[0]).not.toHaveProperty('font');
-		expect(result.document.formatVersion).toBe('4.1.0');
+		expect(result.document.formatVersion).toBe('4.2.0');
 	});
 });

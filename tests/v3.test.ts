@@ -15,7 +15,7 @@ describe('unified v3 documents', () => {
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
 		expect(result.warnings).toMatchObject([{ code: 'DOCUMENT_VERSION_MIGRATED' }]);
-		expect(result.document.formatVersion).toBe('4.1.0');
+		expect(result.document.formatVersion).toBe('4.2.0');
 		expect(result.document.frames[0].layers).toHaveLength(input.layers.length);
 		expect(result.document).not.toHaveProperty('target');
 	});

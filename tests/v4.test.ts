@@ -11,7 +11,7 @@ import {
 import { compileSchema } from './support/schema.js';
 
 const validate = compileSchema('4.0');
-const validateV41 = compileSchema('4.1');
+const validateV42 = compileSchema('4.2');
 function read<T>(name: string): T {
 	return JSON.parse(readFileSync(new URL(`fixtures/${name}.json`, import.meta.url), 'utf8')) as T;
 }
@@ -28,18 +28,18 @@ describe('v4 frame contract', () => {
 	it.each(['still', 'variable-layers', 'blank'])('matches the fixed canonical oracle for %s', (name) => {
 		const input = fixture(name);
 		expect(validate(input), JSON.stringify(validate.errors)).toBe(true);
-		const expected = { ...read<CanonicalTextmodeDocument>(`v4/expected/${name}`), formatVersion: '4.1.0' };
+		const expected = { ...read<CanonicalTextmodeDocument>(`v4/expected/${name}`), formatVersion: '4.2.0' };
 		expect(decodeTextmodeDocument(input)).toEqual({
 			ok: true,
 			warnings: [
 				{
 					code: 'DOCUMENT_VERSION_MIGRATED',
-					message: 'Migrated textmode.document 4.0.0 to textmode.document 4.1.0.',
+					message: 'Migrated textmode.document 4.0.0 to textmode.document 4.2.0.',
 				},
 			],
 			document: expected,
 		});
-		expect(validateV41(expected), JSON.stringify(validateV41.errors)).toBe(true);
+		expect(validateV42(expected), JSON.stringify(validateV42.errors)).toBe(true);
 		expect(parseTextmodeDocumentJSON(JSON.stringify(expected))).toEqual({
 			ok: true,
 			warnings: [],
@@ -240,10 +240,10 @@ describe('historical migration to frames', () => {
 			const input = read(name);
 			const before = structuredClone(input);
 			const document = canonical(input);
-			expect(document.formatVersion).toBe('4.1.0');
+			expect(document.formatVersion).toBe('4.2.0');
 			expect(document.frames).toHaveLength(1);
 			expect(document.frames[0].durationMs).toBe(100);
-			expect(validateV41(document), JSON.stringify(validateV41.errors)).toBe(true);
+			expect(validateV42(document), JSON.stringify(validateV42.errors)).toBe(true);
 			expect(input).toEqual(before);
 		}
 	);
@@ -280,7 +280,7 @@ describe('historical migration to frames', () => {
 				},
 			]);
 			expect(decodeTextmodeDocument(input)).toEqual(result);
-			expect(validateV41(result.document)).toBe(true);
+			expect(validateV42(result.document)).toBe(true);
 		}
 	);
 

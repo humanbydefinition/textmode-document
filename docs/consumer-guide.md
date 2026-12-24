@@ -1,6 +1,6 @@
 # Consumer guide
 
-Use this guide to decode, validate, and write `textmode.document` 4.1 files. It includes examples of still images, animations, and layers that reference external assets.
+Use this guide to decode, validate, and write `textmode.document` 4.2 files. It includes examples of still images, animations, named layers, and layers that reference external assets.
 
 ## Choose a decoder
 
@@ -37,7 +37,7 @@ valid textmode document.
 
 ## Handle results and budgets
 
-On success, the decoder returns `{ ok: true, document, warnings }`. The normalized document always has `formatVersion: "4.1.0"` and stores every layer inside `document.frames`.
+On success, the decoder returns `{ ok: true, document, warnings }`. The normalized document always has `formatVersion: "4.2.0"` and stores every layer inside `document.frames`.
 
 On failure, the decoder returns `{ ok: false, error }`. The error includes a `code`, a `message`, and sometimes a JSON path, such as `$.frames[0].layers[0].tileset.id`.
 
@@ -53,24 +53,24 @@ On failure, the decoder returns `{ ok: false, error }`. The error includes a `co
 
 ### Read older documents
 
-Format 4.0 files keep their frames, durations, layer IDs, and font references. The decoder returns `DOCUMENT_VERSION_MIGRATED` and drops unknown properties, including any `tileset` field in a 4.0 file. Duplicate layer IDs within a frame are invalid in both 4.0 and 4.1.
+Format 4.0 files keep their frames, durations, layer IDs, and font references. The decoder returns `DOCUMENT_VERSION_MIGRATED` and drops unknown properties, including `tileset` and `name`. Format 4.1 files preserve tilesets and ignore unknown layer names. Duplicate layer IDs within a frame are invalid in 4.0, 4.1, and 4.2.
 
 Supported 2.0, 3.0, and 3.1 files become one 100 ms frame and return `DOCUMENT_VERSION_MIGRATED`. Supported `textmode.layer` 1.x files also become one 100 ms frame and return `LEGACY_DOCUMENT_MIGRATED`. Set `acceptLegacy: false` to reject `textmode.layer` files.
 
-When a document from before 4.0 has duplicate layer IDs, the decoder assigns unused decimal IDs and returns `LAYER_ID_REASSIGNED` warnings with the original paths. See [migration to 4.1](specification-4.1.md#historical-migration) for the full rules.
+When a document from before 4.0 has duplicate layer IDs, the decoder assigns unused decimal IDs and returns `LAYER_ID_REASSIGNED` warnings with the original paths. See [migration to 4.2](specification-4.2.md#historical-migration) for the full rules.
 
 ### Set resource limits
 
-Set limits to positive safe integers. Invalid settings cause the decoder to throw `TypeError`. See the [default decoder limits](specification-4.0.md#validation-budgets-and-compatibility). The `maxMetadataStringLength` limit also applies to tileset names in 4.1.
+Set limits to positive safe integers. Invalid settings cause the decoder to throw `TypeError`. See the [default decoder limits](specification-4.0.md#validation-budgets-and-compatibility). The `maxMetadataStringLength` limit also applies to tileset and layer names in 4.2.
 
 Check file size before reading. Decoder limits apply after JSON parsing. The decoder runs synchronously, so use a worker if large files would block your app. Check for cancellation between reading, decoding, and importing.
 
 ## Use JSON Schema
 
-Use the 4.1 schema to validate documents you write in 4.1. To validate an older input before decoding, use the schema that matches its format version if one is available. You can import the 4.1 schema in Node.js 24 with a JSON import attribute.
+Use the 4.2 schema to validate documents you write in 4.2. To validate an older input before decoding, use the schema that matches its format version if one is available. You can import the 4.2 schema in Node.js 24 with a JSON import attribute.
 
 ```js
-import schema from '@textmode/document/schema/4.1' with { type: 'json' };
+import schema from '@textmode/document/schema/4.2' with { type: 'json' };
 ```
 
 Bundlers may use different JSON import syntax. Tools that read files can resolve
@@ -81,7 +81,7 @@ Compile the schema with Ajv and `ajv-formats` to check structure and timestamp f
 ```js
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import schema from '@textmode/document/schema/4.1' with { type: 'json' };
+import schema from '@textmode/document/schema/4.2' with { type: 'json' };
 
 const ajv = new Ajv2020({ validateFormats: true });
 addFormats(ajv, { mode: 'full' });
@@ -110,7 +110,40 @@ if (result.ok) {
 }
 ```
 
-Draw only the layers in the current frame. IDs must be unique within a frame and can recur across frames. To write a 4.1 file, serialize the normalized document or build a document with `formatVersion: "4.1.0"`.
+Draw only the layers in the current frame. IDs must be unique within a frame and can recur across frames. Names are display values only. Keep them independent of selection, identity, and grouping. To write a 4.2 file, serialize the normalized document or build a document with `formatVersion: "4.2.0"`.
+
+Set a name on each snapshot that needs one. Do not copy a previous frame's name when the current snapshot has no name. The decoder preserves case, whitespace, and Unicode composition, and rejects empty, malformed, or over-limit names.
+
+```ts
+import type { TextmodeDocumentLayer } from '@textmode/document';
+
+const layer: TextmodeDocumentLayer = {
+	id: 'layer-uuid',
+	name: 'Credits',
+	visible: true,
+	opacity: 1,
+	blendMode: 'normal',
+	offsetX: 0,
+	offsetY: 0,
+	rotationZ: 0,
+	grid: { cols: 1, rows: 1, cellWidth: 8, cellHeight: 8 },
+	cells: {
+		encoding: 'object-rows-v1',
+		rows: [
+			[
+				{
+					x: 0,
+					y: 0,
+					character: ' ',
+					foreground: '#00000000',
+					background: '#00000000',
+					transform: { invert: false, flipX: false, flipY: false, rotation: 0 },
+				},
+			],
+		],
+	},
+};
+```
 
 Before import, check whether your app supports the timing, layer order, blend modes, and referenced fonts or tilesets. If your app cannot reproduce meaningful data, report the issue and ask for an explicit conversion. See the [shared consumer compatibility rules](specification-4.0.md#consumer-compatibility).
 
@@ -129,7 +162,7 @@ Match assets by their complete `font.id` and use `font.name` for display. See th
 
 ### Add a tileset reference
 
-In 4.1, a layer can reference one font or one bitmap tileset. To reference a tileset, pass its native tile dimensions, character map, and packed RGBA pixel data to `identifyTileset`. Keep the tileset asset available to your app. The document stores the reference only.
+In 4.2, a layer can reference one font or one bitmap tileset. To reference a tileset, pass its native tile dimensions, character map, and packed RGBA pixel data to `identifyTileset`. Keep the tileset asset available to your app. The document stores the reference only.
 
 This example identifies a one-pixel red tile mapped to `A`. On success, assign `result.tileset` to `layer.tileset` on a layer without a `font` field. Set a cell's `character` to `"A"` to draw the tile.
 
@@ -149,11 +182,11 @@ if (result.ok) console.log(result.tileset);
 
 With `native`, the tile keeps its red pixel even if the cell's foreground is blue. With `remap`, the default mode, the tile acts as a mask for the cell's foreground and background colors, so the opaque pixel draws in blue. When writing occupied `native` cells, use a foreground color with nonzero alpha. If both cell colors have zero alpha, the cell counts as empty.
 
-Resolve the asset with the complete `tileset.id`. Use `tileset.name` for display. See the [tileset color and identity rules](specification-4.1.md#layer-glyph-sources-font-and-tileset).
+Resolve the asset with the complete `tileset.id`. Use `tileset.name` for display. See the [tileset color and identity rules](specification-4.2.md#layer-glyph-sources-font-and-tileset).
 
 ## Complete document examples
 
-Each example is a complete 4.1 document that you can validate and decode.
+Each example is a complete 4.2 document that you can validate and decode.
 
 ### Complete still document
 
@@ -162,7 +195,7 @@ One frame uses the same shape as an animation. Each layer is complete.
 ```json
 {
 	"format": "textmode.document",
-	"formatVersion": "4.1.0",
+	"formatVersion": "4.2.0",
 	"frames": [
 		{
 			"durationMs": 100,
@@ -215,7 +248,7 @@ This sequence changes from two layers to one, then a blank frame, then two layer
 ```json
 {
 	"format": "textmode.document",
-	"formatVersion": "4.1.0",
+	"formatVersion": "4.2.0",
 	"frames": [
 		{
 			"durationMs": 16.666666666666668,
@@ -453,7 +486,7 @@ This valid document has no intrinsic pixel dimensions. The receiving application
 ```json
 {
 	"format": "textmode.document",
-	"formatVersion": "4.1.0",
+	"formatVersion": "4.2.0",
 	"frames": [
 		{
 			"durationMs": 100,
