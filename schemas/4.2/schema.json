@@ -324,7 +324,7 @@
 		},
 		"formatVersion": {
 			"const": "4.2.0",
-			"description": "On-disk format version, independent of package versions."
+			"description": "On-disk format version. For stable releases, this matches the npm package version."
 		},
 		"metadata": {
 			"$ref": "#/$defs/metadata",

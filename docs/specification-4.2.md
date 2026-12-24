@@ -2,10 +2,13 @@
 
 ## Status and scope
 
-This specification defines `textmode.document@4.2.0`. The npm package version
-is independent of the document version. The [JSON Schema](../schemas/4.2/schema.json)
-uses Draft 2020-12 and is available as `@textmode/document/schema/4.2`. Its `$id`
-is an identifier and does not guarantee a hosted download.
+This specification defines `textmode.document@4.2.0`. Starting with this
+release, stable npm package and document format versions are kept in lockstep.
+Both versions are `4.2.0` for this release. The package version identifies the
+software release, while `formatVersion` identifies the on-disk format. The
+[JSON Schema](../schemas/4.2/schema.json) uses Draft 2020-12 and is available as
+`@textmode/document/schema/4.2`. Its `$id` is an identifier and does not
+guarantee a hosted download.
 
 A document stores ordered complete frame snapshots with editable cells in ordered layers and optional source-font or source-tileset references. It does not embed font files, tileset images, or other assets, a viewport, editor project state, history, palettes, selections, or post-processing.
 
