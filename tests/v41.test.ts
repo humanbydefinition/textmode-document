@@ -4,7 +4,7 @@ import {
 	decodeTextmodeDocument,
 	parseTextmodeDocumentJSON,
 	TEXTMODE_DOCUMENT_FORMAT_VERSION,
-	type TextmodeDocumentJSON,
+	type TextmodeV41DocumentJSON,
 } from '../src/index.js';
 import { compileSchema } from './support/schema.js';
 
@@ -12,11 +12,11 @@ const validateV41 = compileSchema('4.1');
 const tilesetId = `tileset-v1-sha256:${'c'.repeat(64)}` as const;
 const fontId = `sfnt-v1-sha256:${'a'.repeat(64)}` as const;
 
-function baseV41(): TextmodeDocumentJSON {
+function baseV41(): TextmodeV41DocumentJSON {
 	const raw = JSON.parse(
 		readFileSync(new URL('fixtures/v4/still.json', import.meta.url), 'utf8')
-	) as TextmodeDocumentJSON;
-	return { ...raw, formatVersion: TEXTMODE_DOCUMENT_FORMAT_VERSION };
+	) as TextmodeV41DocumentJSON;
+	return { ...raw, formatVersion: '4.1.0' };
 }
 
 describe('v4.1 tileset references', () => {
@@ -29,8 +29,13 @@ describe('v4.1 tileset references', () => {
 		const decoded = decodeTextmodeDocument(doc);
 		expect(decoded.ok).toBe(true);
 		if (!decoded.ok) return;
-		expect(decoded.warnings).toEqual([]);
-		expect(decoded.document.formatVersion).toBe('4.1.0');
+		expect(decoded.warnings).toEqual([
+			{
+				code: 'DOCUMENT_VERSION_MIGRATED',
+				message: 'Migrated textmode.document 4.1.0 to textmode.document 4.2.0.',
+			},
+		]);
+		expect(decoded.document.formatVersion).toBe(TEXTMODE_DOCUMENT_FORMAT_VERSION);
 		expect(decoded.document.frames[0].layers[0].tileset).toEqual({
 			id: tilesetId,
 			name: 'UrsaFont',
@@ -108,10 +113,10 @@ describe('v4.1 tileset references', () => {
 		expect(decoded.warnings).toEqual([
 			{
 				code: 'DOCUMENT_VERSION_MIGRATED',
-				message: 'Migrated textmode.document 4.0.0 to textmode.document 4.1.0.',
+				message: 'Migrated textmode.document 4.0.0 to textmode.document 4.2.0.',
 			},
 		]);
-		expect(decoded.document.formatVersion).toBe('4.1.0');
+		expect(decoded.document.formatVersion).toBe(TEXTMODE_DOCUMENT_FORMAT_VERSION);
 		expect(decoded.document.frames[0].layers[0]).not.toHaveProperty('tileset');
 	});
 });

@@ -28,7 +28,7 @@ import type {
 
 /**
  * Decode a parsed value and normalize known document fields.
- * Supports textmode.document v2, v3.0, v3.1, v4.0, and v4.1, and textmode.layer
+ * Supports textmode.document v2, v3.0, v3.1, v4.0, v4.1, and v4.2, and textmode.layer
  * v1 by default. Historical single-frame documents become a single 100 ms frame.
  * Unknown fields are omitted, and colors and cell rotations are normalized.
  *
@@ -65,9 +65,9 @@ export function decodeTextmodeDocument(
 
 		const version = requireString(root.formatVersion, '$.formatVersion');
 		const warnings: TextmodeDocumentWarning[] = [];
-		const isV4 = !legacy && (version === TEXTMODE_DOCUMENT_FORMAT_VERSION || version === '4.0.0');
+		const isV4 = !legacy && ['4.0.0', '4.1.0', '4.2.0'].includes(version);
 		const frames = isV4
-			? decodeV4Frames(root, context, version === TEXTMODE_DOCUMENT_FORMAT_VERSION)
+			? decodeV4Frames(root, context, version !== '4.0.0', version === '4.2.0')
 			: [{ durationMs: 100, layers: decodeHistoricalDocument(root, context, legacy) }];
 		if (legacy || version !== TEXTMODE_DOCUMENT_FORMAT_VERSION) {
 			warnings.push({

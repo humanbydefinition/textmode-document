@@ -18,7 +18,7 @@ export interface TextmodeDocumentLimits {
 	maxLayerIdLength?: number;
 	/** Maximum Unicode scalar values in a cell glyph. */
 	maxCharacterLength?: number;
-	/** Maximum length in UTF-16 code units for metadata, blend mode, and font name strings. */
+	/** Maximum length in UTF-16 code units for metadata, blend mode, font, tileset, and layer names. */
 	maxMetadataStringLength?: number;
 }
 

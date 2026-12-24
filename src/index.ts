@@ -36,6 +36,7 @@ export {
 } from './constants.js';
 export { decodeTextmodeDocument, parseTextmodeDocumentJSON } from './decode.js';
 export { parseJSON } from './parse.js';
+export { isValidTextmodeDisplayName } from './validation.js';
 export type {
 	CanonicalTextmodeCell,
 	CanonicalTextmodeCellCollection,
@@ -47,6 +48,9 @@ export type {
 	TextmodeV40DocumentFrame,
 	TextmodeV40DocumentJSON,
 	TextmodeV40DocumentLayer,
+	TextmodeV41DocumentFrame,
+	TextmodeV41DocumentJSON,
+	TextmodeV41DocumentLayer,
 	TextmodeV3DocumentJSON,
 	TextmodeV31DocumentJSON,
 	TextmodeV3DocumentLayer,

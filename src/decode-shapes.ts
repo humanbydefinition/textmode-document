@@ -82,7 +82,8 @@ function decodeLayer(
 	context: DecodeContext,
 	validatePixelExtent: boolean,
 	includeFont = false,
-	includeTileset = false
+	includeTileset = false,
+	includeName = false
 ): CanonicalTextmodeDocumentLayer {
 	const layer = requireRecord(value, path);
 	const grid = decodeGrid(layer.grid, `${path}.grid`);
@@ -99,6 +100,9 @@ function decodeLayer(
 
 	return {
 		id: decodeLayerId(layer.id, `${path}.id`, context.limits),
+		...(includeName && layer.name !== undefined
+			? { name: decodeDisplayName(layer.name, `${path}.name`, context.limits.maxMetadataStringLength) }
+			: {}),
 		...(hasFont ? { font: decodeFont(layer.font, `${path}.font`, context) } : {}),
 		...(hasTileset ? { tileset: decodeTileset(layer.tileset, `${path}.tileset`, context) } : {}),
 		visible: requireBoolean(layer.visible, `${path}.visible`),
@@ -204,7 +208,8 @@ function rejectRootFields(root: UnknownRecord, keys: string[]): void {
 export function decodeV4Frames(
 	root: UnknownRecord,
 	context: DecodeContext,
-	includeTileset = true
+	includeTileset: boolean,
+	includeName: boolean
 ): CanonicalTextmodeDocumentFrame[] {
 	rejectRootFields(root, ['layers', 'target', 'layer', 'grid', 'canvas']);
 	const values = requireArray(root.frames, '$.frames');
@@ -251,7 +256,7 @@ export function decodeV4Frames(
 	return frames.map(({ durationMs, layers, path }) => ({
 		durationMs,
 		layers: layers.map((value, index) =>
-			decodeLayer(value, `${path}.layers[${index}]`, context, true, true, includeTileset)
+			decodeLayer(value, `${path}.layers[${index}]`, context, true, true, includeTileset, includeName)
 		),
 	}));
 }
