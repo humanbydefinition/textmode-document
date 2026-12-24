@@ -8,6 +8,8 @@ import type { TextmodeDocumentFormat, TextmodeDocumentLayer, TextmodeDocumentMet
 export type TextmodeV40DocumentLayer = Omit<TextmodeDocumentLayer, 'tileset' | 'name'> & {
 	/** Tileset references require format 4.1.0 or later. */
 	tileset?: never;
+	/** Layer names require format 4.2.0 or later. */
+	name?: never;
 };
 
 /**
@@ -15,7 +17,10 @@ export type TextmodeV40DocumentLayer = Omit<TextmodeDocumentLayer, 'tileset' | '
  *
  * @category Historical formats
  */
-export type TextmodeV41DocumentLayer = Omit<TextmodeDocumentLayer, 'name'>;
+export type TextmodeV41DocumentLayer = Omit<TextmodeDocumentLayer, 'name'> & {
+	/** Layer names require format 4.2.0 or later. */
+	name?: never;
+};
 
 /**
  * Historical v4.1.0 frame snapshot.

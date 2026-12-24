@@ -87,7 +87,7 @@ assigns deterministic printable Unicode code points in tile index order:
 
 ## Historical migration
 
-The decoder reads `4.0.0`, `3.1.0`, `3.0.0`, `2.0.0`, and legacy `1.x` documents
+The decoder reads `4.1.0`, `4.0.0`, `3.1.0`, `3.0.0`, `2.0.0`, and legacy `1.x` documents
 and returns canonical `4.2.0` documents:
 
 - `4.0.0` documents keep all frames, durations, strict per-frame ID uniqueness, and `font` references. They ignore unknown `tileset` and `name` properties.

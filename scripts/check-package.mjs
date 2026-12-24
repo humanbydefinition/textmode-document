@@ -98,6 +98,12 @@ import v31Schema from '@textmode/document/schema/3.1';
 import v4Schema from '@textmode/document/schema/4.0';
 import v41Schema from '@textmode/document/schema/4.1';
 import v42Schema from '@textmode/document/schema/4.2';
+import { isValidTextmodeDisplayName } from '@textmode/document';
+declare const candidate: string | number;
+if (!isValidTextmodeDisplayName(candidate)) {
+	// @ts-expect-error A rejected display name can still be a string.
+	candidate.toFixed(2);
+}
 import type {
 	CanonicalTextmodeDocumentFrame,
 	LegacyTextmodeAllDocumentJSON,
@@ -141,6 +147,10 @@ old.layers.push(tilesetLayer);
 old31.layers.push(tilesetLayer);
 // @ts-expect-error Version 4.0 cannot encode tileset references.
 old40.frames[0].layers.push(tilesetLayer);
+// @ts-expect-error Version 4.0 cannot encode a named layer variable.
+old40.frames[0].layers.push(namedLayer);
+// @ts-expect-error Version 4.1 cannot encode a named layer variable.
+old41.frames[0].layers.push(namedLayer);
 // @ts-expect-error Version 4.1 cannot encode layer names.
 const old41NamedLayer: TextmodeV41DocumentLayer = { ...layer, name: 'Credits' };
 void v31Schema.$id;

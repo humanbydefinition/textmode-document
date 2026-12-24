@@ -232,7 +232,7 @@ export function assertWellFormedUnicode(
  *
  * @category Document format
  */
-export function isValidTextmodeDisplayName(value: unknown): value is string {
+export function isValidTextmodeDisplayName(value: unknown): boolean {
 	return (
 		typeof value === 'string' &&
 		value.length > 0 &&
