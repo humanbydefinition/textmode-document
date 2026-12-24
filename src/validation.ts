@@ -215,20 +215,44 @@ export function assertWellFormedUnicode(
 	path: string,
 	message = 'Glyph strings must not contain unpaired surrogates.'
 ): void {
+	if (!hasWellFormedUnicode(value)) fail('INVALID_DOCUMENT', message, path);
+}
+
+/**
+ * Check whether a value follows the shared portable display-name contract.
+ *
+ * @param value - Candidate display name.
+ * @returns `true` for nonempty, well-formed Unicode text up to 4,096 UTF-16 code units.
+ *
+ * @example
+ * ```ts
+ * import { isValidTextmodeDisplayName } from '@textmode/document';
+ * isValidTextmodeDisplayName('Credits'); // true
+ * ```
+ *
+ * @category Document format
+ */
+export function isValidTextmodeDisplayName(value: unknown): boolean {
+	return (
+		typeof value === 'string' &&
+		value.length > 0 &&
+		value.length <= DEFAULT_TEXTMODE_DOCUMENT_LIMITS.maxMetadataStringLength &&
+		hasWellFormedUnicode(value)
+	);
+}
+
+function hasWellFormedUnicode(value: string): boolean {
 	for (let index = 0; index < value.length; index++) {
 		const codeUnit = value.charCodeAt(index);
 		if (codeUnit >= 0xd800 && codeUnit <= 0xdbff) {
 			const next = value.charCodeAt(index + 1);
-			if (!Number.isInteger(next) || next < 0xdc00 || next > 0xdfff) {
-				fail('INVALID_DOCUMENT', message, path);
-			}
+			if (!Number.isInteger(next) || next < 0xdc00 || next > 0xdfff) return false;
 			index++;
 			continue;
 		}
-		if (codeUnit >= 0xdc00 && codeUnit <= 0xdfff) {
-			fail('INVALID_DOCUMENT', message, path);
-		}
+		if (codeUnit >= 0xdc00 && codeUnit <= 0xdfff) return false;
 	}
+	return true;
 }
 
 export function requireBoolean(value: unknown, path: string): boolean {

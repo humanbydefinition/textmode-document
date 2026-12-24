@@ -170,6 +170,8 @@ export interface TextmodeDocumentLayer {
 	tileset?: TextmodeDocumentTilesetReference;
 	/** Nonempty ID, unique within a frame and reusable across frames. */
 	id: string;
+	/** Optional display name. Names do not affect layer identity or grouping. */
+	name?: string;
 	/** Whether the layer is visible; hidden cells remain stored. */
 	visible: boolean;
 	/** Layer opacity from 0 through 1, independent of cell alpha. */

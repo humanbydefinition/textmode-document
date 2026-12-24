@@ -10,7 +10,7 @@ export const TEXTMODE_DOCUMENT_FORMAT = 'textmode.document' as const;
  *
  * @category Format constants
  */
-export const TEXTMODE_DOCUMENT_FORMAT_VERSION = '4.1.0' as const;
+export const TEXTMODE_DOCUMENT_FORMAT_VERSION = '4.2.0' as const;
 
 /**
  * Legacy format discriminator accepted by the compatibility decoder.

@@ -11,7 +11,7 @@
 
 `@textmode/document` defines a portable JSON format for textmode artwork. Use the decoder in browsers or Node.js, and use the JSON Schema and TypeScript types to write documents.
 
-Textmode Document 4.1 stores complete frame snapshots. Each layer can reference a font or a bitmap tileset. The decoder also reads supported older document versions and legacy layer files.
+Textmode Document 4.2 stores complete frame snapshots with optional layer names. Each layer can reference a font or a bitmap tileset. The decoder also reads supported older document versions and legacy layer files.
 
 ## Install
 
@@ -39,14 +39,14 @@ if (!result.ok) {
 }
 ```
 
-Successful decoding returns a normalized 4.1 document. Format 4.0 files keep their frames and durations. Supported formats before 4.0 become one 100 ms frame. After decoding, check whether your app can reproduce the document, including its fonts or tilesets.
+Successful decoding returns a normalized 4.2 document. Format 4.0 files keep their frames and durations. Supported formats before 4.0 become one 100 ms frame. After decoding, check whether your app can reproduce the document, including its fonts or tilesets.
 
 ## Documentation
 
 - [Decode and write documents](docs/consumer-guide.md) with the consumer guide and complete examples.
-- [Read the 4.1 format specification](docs/specification-4.1.md) for wire-format rules and migration behavior.
-- [Explore the 4.1 visual guide](docs/schema-4.1.md) for diagrams of the document structure and migration.
-- [View the 4.1 JSON Schema](schemas/4.1/schema.json) or import it from `@textmode/document/schema/4.1`.
+- [Read the 4.2 format specification](docs/specification-4.2.md) for wire-format rules and migration behavior.
+- [Explore the 4.2 visual guide](docs/schema-4.2.md) for diagrams of the document structure and migration.
+- [View the 4.2 JSON Schema](schemas/4.2/schema.json) or import it from `@textmode/document/schema/4.2`.
 
 The schema's `$id` identifies the schema. Use the file or package export to get the schema itself. Use the consumer guide for examples and the repository fixtures for tests.
 
