@@ -108,7 +108,7 @@
 	"devDependencies": {
 		"@textmode/docs": "^0.7.0",
 		"@textmode/lint": "^0.2.0",
-		"@textmode/tsconfig": "^0.4.0",
+		"@textmode/tsconfig": "^0.5.0",
 		"@types/node": "^26.4.1",
 		"ajv": "^8.20.0",
 		"ajv-formats": "^3.0.1",
